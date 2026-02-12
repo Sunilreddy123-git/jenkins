@@ -1,0 +1,27 @@
+pipeline{
+
+    agent any
+
+    tools{
+
+        maven 'mymaven'
+
+    }
+
+    stages{
+
+        stage('Build'){
+            steps{
+                retry(3) {
+                    try{
+                        sh 'mvn package'
+                    }
+                    catch{
+                        git branch: 'main', url: 'https://github.com/Sunilreddy123-git/DevOpsCodeDemo.git'
+                        sh 'mvn compile'
+                    }
+                }
+            }
+        }
+    }
+}

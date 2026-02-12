@@ -1,0 +1,108 @@
+pipeline {
+    agent any
+
+    /* 
+     Disable concurrent builds so Jenkins
+     never runs this job twice at the same time.
+     VERY important for low-memory instances like t3.micro.
+    */
+    options {
+        disableConcurrentBuilds()
+        timestamps()
+    }
+
+    stages {
+
+        stage('Show System Health (Before Cleanup)') {
+            steps {
+                /*
+                 This stage is only for visibility.
+                 It helps you see CPU, memory, and disk
+                 usage BEFORE cleanup starts.
+                */
+                sh '''
+                echo "===== SYSTEM STATUS (BEFORE) ====="
+                free -h
+                df -h
+                uptime
+                '''
+            }
+        }
+
+        stage('Clean Jenkins Workspace') {
+            steps {
+                /*
+                 Deletes old workspace files of THIS job.
+                 Prevents disk from filling up due to
+                 previous builds.
+                */
+                cleanWs()
+            }
+        }
+
+        stage('Remove Old Build Artifacts') {
+            steps {
+                /*
+                 Deletes old Jenkins build logs and artifacts.
+                 Keeps Jenkins UI fast and avoids disk issues.
+                 10+ days old builds are removed safely.
+                */
+                sh '''
+                echo "===== CLEANING OLD JENKINS BUILDS ====="
+                find /var/lib/jenkins/jobs -type d -name builds -mtime +10 -exec rm -rf {} +
+                '''
+            }
+        }
+
+        stage('Clean Temporary Files') {
+            steps {
+                /*
+                 Clears OS-level temporary files.
+                 Helps free disk and reduce memory pressure.
+                */
+                sh '''
+                echo "===== CLEANING TEMP FILES ====="
+                sudo rm -rf /tmp/*
+                sudo rm -rf /var/tmp/*
+                '''
+            }
+        }
+
+        stage('Clear Package Manager Cache') {
+            steps {
+                /*
+                 Clears cached packages.
+                 Useful when disk space is limited.
+                */
+                sh '''
+                echo "===== CLEANING PACKAGE CACHE ====="
+                sudo yum clean all || sudo apt clean
+                '''
+            }
+        }
+
+        stage('Show System Health (After Cleanup)') {
+            steps {
+                /*
+                 Shows system health AFTER cleanup
+                 so you can clearly see improvements.
+                */
+                sh '''
+                echo "===== SYSTEM STATUS (AFTER) ====="
+                free -h
+                df -h
+                uptime
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "✅ Jenkins maintenance completed successfully. System is stable."
+        }
+        failure {
+            echo "❌ Maintenance failed. Check logs."
+        }
+    }
+}

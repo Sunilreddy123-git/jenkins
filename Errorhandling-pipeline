@@ -1,0 +1,34 @@
+pipeline{
+
+    agent any
+
+    tools{
+        maven 'mymaven'
+    }
+    stages{
+        stage ('test the code'){
+            steps{
+                script{
+                    int maxRetries = 3
+                    int retries = 0
+                    Boolean success = false
+                    while (retries<maxRetries && !success)
+                    {
+                        try{
+                            sh 'mvn tst'
+                            success = true
+                        }
+                        catch (Exception e) {
+                        retries++
+                        echo "Attempt ${retries} failed. retrying..."
+                        sleep time: 10, unit:'SECONDS' // wait for 10 seconds
+                        }
+                    }
+                    if (!success){
+                        error ("All attempts are failed")
+                    }
+                }
+            }
+        }
+    }
+}

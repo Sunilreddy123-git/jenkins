@@ -25,5 +25,17 @@ pipeline{
                 echo " work in the git branch ${params.branch}"
             }
         }
+        // condition in pipeline
+        // if an expression is true, the block code will executed
+        // if an expression is false, the block code will not executed
+
+        // in pipeline if condition is written using 'when keyworg'
+
+        when{
+            expression{
+                params.ENV == 'dev'
+                
+            }
+        }
     }
 }

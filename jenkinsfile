@@ -7,7 +7,7 @@ pipeline{
     // so any = current machine
 
     tools{
-        maven 'my maven'
+        maven 'mymaven'
     }
     // here my maven = version of the maven configured in tools section in jenkins
 
@@ -19,7 +19,7 @@ pipeline{
         }
         stage('compile the code'){
             steps{
-                sh 'mvn complie'
+                sh 'mvn compile'
             }
         }
         stage('test the code'){
