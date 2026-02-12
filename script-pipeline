@@ -1,0 +1,35 @@
+pipeline{
+
+    agent any
+
+    tools{
+
+        maven 'my maven'
+    }
+
+    parameters{
+
+        choice(name: 'ENV',choices:['Dev', 'QA'])
+    }
+    stages{
+        
+        stage(Bulid the code){
+        steps{
+            script{
+                // define variable
+                // variable of type map
+                // variable storing a key and value
+                def mvnCMD = [ Dev: 'compile', QA: 'test' ]
+                // define(def) a variable storing another value
+                def CMD = mvnCMD[params.ENV]
+                // here is the admin at run time selects the parameter ENV=Dev
+                // then the variable CMD=mvnCMD[dev]
+                // then the value of cmd = compile
+
+                git branch: 'main', url: 'https://github.com/Sunilreddy123-git/DevOpsCodeDemo.git'
+                sh 'mvn ${CMD}'
+            }
+        }
+        }
+    }
+}

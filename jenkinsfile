@@ -1,0 +1,37 @@
+pipeline{
+
+    agent any
+    // here any = keyworrf given by jenkins
+    // here any = any avaliable server server where jenkins can run the application
+    // right the avaliable server is ec2 whre jenkins is installed
+    // so any = current machine
+
+    tools{
+        maven 'my maven'
+    }
+    // here my maven = version of the maven configured in tools section in jenkins
+
+    stages{
+        stage('clone the repository'){
+            steps{
+                git branch: 'main', url: 'https://github.com/Sunilreddy123-git/DevOpsCodeDemo.git'
+            }
+        }
+        stage('compile the code'){
+            steps{
+                sh 'mvn complie'
+            }
+        }
+        stage('test the code'){
+            steps{
+                sh 'mvn test'
+            }
+        }
+        stage ('bulid the code'){
+            steps{
+                sh 'mvn package'
+            }
+        }
+
+    }
+}

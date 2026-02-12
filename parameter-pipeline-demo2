@@ -1,0 +1,40 @@
+pipeline{
+
+    agent any
+
+    tools{
+
+        maven 'mymaven'
+    }
+
+    parameters{ 
+        choice (name: 'ENV', choices: ['','dev', 'QA'], description: 'select the environmnet')  
+    }
+    stages{
+        stage('bulid the dev ENV'){
+        when{
+            expression{
+                params.ENV == 'dev'
+            }
+        }
+        steps{
+
+        git branch: 'main', url: 'https://github.com/Sunilreddy123-git/DevOpsCodeDemo.git'
+        sh 'mvn clean package'
+
+        }
+        }
+        stage('test on test ENV'){
+        when{
+            expression{
+                params.ENV == 'QA'
+            }
+        }
+        steps{
+            git branch: 'main', url: 'https://github.com/Sunilreddy123-git/DevOpsCodeDemo.git'
+            sh 'mvn pmd:pmd'
+            sh 'mvn test'
+        }
+        }
+    }   
+}

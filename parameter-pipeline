@@ -1,0 +1,29 @@
+pipeline{
+
+    agent any
+
+    parameters{  // a=100
+        // syntax to declare a variable
+        string (name: 'person', defaultValue: 'sunil', description: 'Name of the empolyee')
+        string (name: 'Tool', defaultValue: 'Jenkins', description: 'Name of the tool')
+        choice (name: 'ENV', choices: ['dev', 'test', 'prod'], description: 'these are choice')  
+        choice (name: 'branch', choices: ['dev', 'master', 'main'])
+
+    // choice=list of values/multiple value
+    // parameters are used/ refreed in the stages
+    }
+    stages{
+        stage('Jobs')
+        {
+            steps{
+                // steps to print variable values
+                // use the parameter => ${params.name}
+                // go to parameter section, go to given parameter name and fetch the value
+                echo "Hello ${params.person} " // hello ravi
+                echo " learn the devops tool ${params.Tool}" 
+                echo " work in the environment ${params.ENV}"
+                echo " work in the git branch ${params.branch}"
+            }
+        }
+    }
+}
